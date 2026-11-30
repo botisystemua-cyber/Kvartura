@@ -473,8 +473,11 @@ function pick(p){
   }
   if(bestWin) return bestWin;
   // меблі перевіряємо ПЕРЕД ярликами: ярлик кімнати часто лежить поверх
-  // дивана чи ліжка, і інакше клік по меблях «краде» ярлик
-  for(const f of state.furniture){
+  // дивана чи ліжка, і інакше клік по меблях «краде» ярлик.
+  // Ідемо з КІНЦЯ списку: останній намальований лежить зверху, тож клік
+  // має брати саме його, а не схований під ним дублікат.
+  for(let fi=state.furniture.length-1; fi>=0; fi--){
+    const f = state.furniture[fi];
     const hw = (f.rot||0)%2 ? f.h/2 : f.w/2;
     const hh = (f.rot||0)%2 ? f.w/2 : f.h/2;
     if(p.x>=f.x-hw && p.x<=f.x+hw && p.y>=f.y-hh && p.y<=f.y+hh)
