@@ -314,13 +314,27 @@ const ENTRANCES = [
 
 /* ---------------- стан ---------------- */
 function normalizeState(s){
-  return {walls:s.walls||[], doors:s.doors||[], labels:s.labels||[], columns:s.columns||[],
-          windows:s.windows||deepCopy(ORIGINAL.windows), zones:s.zones||[],
-          furniture:s.furniture||[]};
+  const n = {walls:s.walls||[], doors:s.doors||[], labels:s.labels||[], columns:s.columns||[],
+             windows:s.windows||deepCopy(ORIGINAL.windows), zones:s.zones||[],
+             furniture:s.furniture||[]};
+  syncIdSeq(n);
+  return n;
+}
+// Лічильник uid() скидається при перезавантаженні сторінки, а збережений
+// план уже містить id на кшталт f101 — без цього нові предмети отримували б
+// ті САМІ id, і клік/поворот/видалення чіпляли б чужий предмет.
+function syncIdSeq(s){
+  for(const arr of [s.walls,s.doors,s.labels,s.columns,s.windows,s.zones,s.furniture]){
+    for(const o of arr||[]){
+      const m = /(\d+)$/.exec(o && o.id || '');
+      if(m) idSeq = Math.max(idSeq, +m[1]);
+    }
+  }
 }
 // Версія базового плану. Коли геометрія ORIGINAL оновлюється, старий
 // автосейв користувача зберігається у «Мої варіанти», а показується новий план.
 const PLAN_VERSION = 5;
+let idSeq = 100;
 let state;
 {
   const saved = load('kvartura_current');
@@ -338,7 +352,6 @@ let state;
   }
   store('kvartura_plan_version', PLAN_VERSION);
 }
-let idSeq = 100;
 let history = [JSON.stringify(state)], histIdx = 0;
 let mode = 'select';           // select | wall | door
 let sel = null;                // {type:'wall'|'door', id}
