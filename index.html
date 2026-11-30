@@ -51,11 +51,11 @@
     border:1px solid var(--line); border-radius:10px; padding:8px; display:flex; flex-wrap:wrap;
     gap:4px; max-width:340px; box-shadow:0 2px 8px rgba(0,0,0,.08);}
   #labelBar[hidden]{display:none;}
-  #colBar{position:absolute; top:10px; left:10px; z-index:4; background:var(--panel);
+  #colBar,#fsBar{position:absolute; top:10px; left:10px; z-index:4; background:var(--panel);
     border:1px solid var(--line); border-radius:10px; padding:8px 10px; display:flex;
     gap:10px; align-items:center; box-shadow:0 2px 8px rgba(0,0,0,.08); font-size:13px;}
-  #colBar[hidden]{display:none;}
-  #colBar input{width:56px; padding:4px 6px; border:1px solid var(--line); border-radius:6px; font:inherit;}
+  #colBar[hidden],#fsBar[hidden]{display:none;}
+  #colBar input,#fsBar input{width:56px; padding:4px 6px; border:1px solid var(--line); border-radius:6px; font:inherit;}
   .col-el{fill:var(--wall);}
   .col-el.selected{fill:var(--accent);}
   #zoneBar{position:absolute; top:10px; left:10px; z-index:4; background:var(--panel);
@@ -134,6 +134,11 @@
     <button data-z="A" class="active">Квартира A</button>
     <button data-z="B">Квартира B</button>
     <button data-z="erase">Стерти</button>
+  </div>
+  <div id="fsBar" hidden>
+    <b style="margin-right:4px">Розмір меблів:</b>
+    <label>ширина <input id="fsW" type="number" min="20" max="400" step="5" value="200"> см</label>
+    <label>глибина <input id="fsH" type="number" min="20" max="400" step="5" value="90"> см</label>
   </div>
   <div id="colBar" hidden>
     <b style="margin-right:4px">Колона:</b>
@@ -923,6 +928,12 @@ function updateButtons(){
   svg.classList.toggle('mode-door', ['door','label','column','window','ruler','zone','furniture'].includes(mode));
   document.getElementById('labelBar').hidden = (mode!=='label');
   document.getElementById('colBar').hidden = !(mode==='column' || (sel && sel.type==='column'));
+  const fsSel = sel && sel.type==='furn' && mode!=='furniture' && mode!=='column' ? state.furniture.find(f=>f.id===sel.id) : null;
+  document.getElementById('fsBar').hidden = !fsSel;
+  if(fsSel){
+    document.getElementById('fsW').value = Math.round(fsSel.w*100);
+    document.getElementById('fsH').value = Math.round(fsSel.h*100);
+  }
   document.getElementById('zoneBar').hidden = (mode!=='zone');
   document.getElementById('furnBar').hidden = (mode!=='furniture');
   document.getElementById('hint').textContent = HINTS[mode];
@@ -1829,6 +1840,16 @@ for(const [inp,key] of [['colW','w'],['colH','h']]){
       const c = state.columns.find(x=>x.id===sel.id);
       if(c){ c[key] = v/100; commit(); }
     } else if(mode==='column'){ render(); }
+  };
+}
+for(const [inp,key] of [['fsW','w'],['fsH','h']]){
+  document.getElementById(inp).onchange=e=>{
+    const v = Math.max(20, Math.min(400, +e.target.value || 90));
+    e.target.value = v;
+    if(sel && sel.type==='furn'){
+      const f = state.furniture.find(x=>x.id===sel.id);
+      if(f){ f[key] = v/100; commit(); }
+    }
   };
 }
 document.getElementById('bDelete').onclick=deleteSel;
