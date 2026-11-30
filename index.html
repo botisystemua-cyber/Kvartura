@@ -103,6 +103,7 @@
     <button id="bRuler" class="tool" title="Лінійка: клік у дві точки — відстань (R)">📏</button>
     <button id="bZone" class="tool" title="Зони квартир A і B: клікай по кімнатах (Z)">🎨 Зони</button>
     <button id="bFurn" class="tool" title="Меблі: вибери предмет і клікни на плані (M)">🛋 Меблі</button>
+    <button id="bRotate" title="Повернути вибрані меблі на 90° (або перевернути двері)" disabled>⟳</button>
     <button id="bDelete" class="danger" title="Видалити вибране (Delete)" disabled>🗑</button>
   </span>
   <span class="group">
@@ -897,6 +898,7 @@ function updateButtons(){
   document.getElementById('bUndo').disabled = histIdx<=0;
   document.getElementById('bRedo').disabled = histIdx>=history.length-1;
   document.getElementById('bDelete').disabled = !sel;
+  document.getElementById('bRotate').disabled = !(sel && (sel.type==='furn' || sel.type==='door'));
   for(const [id,m] of [['bSelect','select'],['bWall','wall'],['bDoor','door'],['bLabel','label'],['bColumn','column'],['bWindow','window'],['bRuler','ruler'],['bZone','zone'],['bFurn','furniture']])
     document.getElementById(id).classList.toggle('active', mode===m);
   svg.classList.toggle('mode-wall', mode==='wall');
@@ -1042,6 +1044,24 @@ svg.addEventListener('pointerdown', e=>{
     return;
   }
   if(mode==='furniture'){
+    // клік по наявних меблях — вибрати/тягнути/крутити, а не ставити нові зверху
+    const hf = pick(p);
+    if(hf && hf.type==='furn'){
+      const f = state.furniture.find(x=>x.id===hf.id);
+      const now = performance.now();
+      if(lastFurnTap && lastFurnTap.id===hf.id && now-lastFurnTap.t<400){
+        lastFurnTap=null;
+        f.rot = ((f.rot||0)+1)%4;
+        sel={type:'furn', id:f.id};
+        commit();
+        return;
+      }
+      lastFurnTap={id:hf.id, t:now};
+      sel={type:'furn', id:hf.id};
+      drag={type:'furn', id:hf.id, off:{x:p.x-f.x, y:p.y-f.y}, moved:false};
+      updateButtons(); render();
+      return;
+    }
     state.furniture.push({id:uid('f'), x:Math.round(p.x/GRID)*GRID, y:Math.round(p.y/GRID)*GRID,
                           w:furnPreset.w, h:furnPreset.h, rot:0, kind:furnPreset.kind});
     sel = {type:'furn', id:state.furniture[state.furniture.length-1].id};
@@ -1794,6 +1814,15 @@ for(const [inp,key] of [['colW','w'],['colH','h']]){
   };
 }
 document.getElementById('bDelete').onclick=deleteSel;
+document.getElementById('bRotate').onclick=()=>{
+  if(!sel) return;
+  if(sel.type==='furn'){
+    const f=state.furniture.find(x=>x.id===sel.id);
+    if(f){ f.rot=((f.rot||0)+1)%4; commit(); }
+  } else if(sel.type==='door'){
+    flipDoor(sel.id);
+  }
+};
 document.getElementById('bUndo').onclick=undo;
 document.getElementById('bRedo').onclick=redo;
 document.getElementById('bFit').onclick=fit;
