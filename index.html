@@ -472,18 +472,20 @@ function pick(p){
     if(dd < 0.25 && (!bestWin || dd<bestWin.d)) bestWin={type:'window', id:wd.id, d:dd};
   }
   if(bestWin) return bestWin;
+  // меблі перевіряємо ПЕРЕД ярликами: ярлик кімнати часто лежить поверх
+  // дивана чи ліжка, і інакше клік по меблях «краде» ярлик
+  for(const f of state.furniture){
+    const hw = (f.rot||0)%2 ? f.h/2 : f.w/2;
+    const hh = (f.rot||0)%2 ? f.w/2 : f.h/2;
+    if(p.x>=f.x-hw && p.x<=f.x+hw && p.y>=f.y-hh && p.y<=f.y+hh)
+      return {type:'furn', id:f.id};
+  }
   for(const l of state.labels){
     const b = labelBoxes[l.id];
     if(!b) continue;
     const m = 0.08;
     if(p.x>=b.x-m && p.x<=b.x+b.width+m && p.y>=b.y-m && p.y<=b.y+b.height+m)
       return {type:'label', id:l.id};
-  }
-  for(const f of state.furniture){
-    const hw = (f.rot||0)%2 ? f.h/2 : f.w/2;
-    const hh = (f.rot||0)%2 ? f.w/2 : f.h/2;
-    if(p.x>=f.x-hw && p.x<=f.x+hw && p.y>=f.y-hh && p.y<=f.y+hh)
-      return {type:'furn', id:f.id};
   }
   let bestWall=null;
   for(const w of state.walls){
