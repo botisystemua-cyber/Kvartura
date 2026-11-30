@@ -231,9 +231,13 @@ const FURN_PRESETS = [
   {kind:'bed90',   name:'Ліжко 90×200',    w:0.90, h:2.00},
   {kind:'sofa',    name:'Диван 200×90',    w:2.00, h:0.90},
   {kind:'wardrobe',name:'Шафа 180×60',     w:1.80, h:0.60},
+  {kind:'wardrobe',name:'Шафа 100×60',     w:1.00, h:0.60},
   {kind:'table',   name:'Стіл 120×80',     w:1.20, h:0.80},
   {kind:'chair',   name:'Стілець 45×45',   w:0.45, h:0.45},
   {kind:'kitchen', name:'Кухня 240×60',    w:2.40, h:0.60},
+  {kind:'kitchen', name:'Кухня 120×60',    w:1.20, h:0.60},
+  {kind:'stove',   name:'Плита/духовка 60×60',w:0.60, h:0.60},
+  {kind:'ksink',   name:'Мийка 60×60',     w:0.60, h:0.60},
   {kind:'fridge',  name:'Холодильник 60×60',w:0.60, h:0.60},
   {kind:'bath',    name:'Ванна 170×75',    w:1.70, h:0.75},
   {kind:'shower',  name:'Душ 90×90',       w:0.90, h:0.90},
@@ -705,6 +709,15 @@ function render(){
         break;
       case 'fridge':
         D({x1:-w/2, y1:-h/2, x2:w/2, y2:h/2});
+        break;
+      case 'stove':
+        for(const [sx,sy] of [[-1,-1],[1,-1],[-1,1],[1,1]])
+          D({cx:sx*w/4.4, cy:sy*h/4.4, r:Math.min(w,h)*0.14}, 'circle');
+        break;
+      case 'ksink':
+        D({x:-w/2+0.07, y:-h/2+0.07, width:w-0.14, height:h-0.14, rx:0.06, fill:'none'}, 'rect');
+        D({cx:0, cy:0.04, r:Math.min(w,h)*0.18}, 'circle');
+        D({cx:0, cy:-h/2+0.12, r:0.03}, 'circle');
         break;
       case 'bath':
         D({x:-w/2+0.09, y:-h/2+0.09, width:w-0.18, height:h-0.18, rx:0.25, fill:'none'}, 'rect');
